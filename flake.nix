@@ -6,33 +6,31 @@
   outputs =
     { self, nixpkgs }:
     let
-      inherit (nixpkgs) lib;
-      scanDir = (import ./lib.nix { inherit lib; }).scanDir;
+      inherit (import ./layout.nix nixpkgs.lib) lib scanned;
       systems = [
         "aarch64-linux"
         "x86_64-linux"
       ];
       forAllSystems = lib.genAttrs systems;
-      pkgsFor = system: nixpkgs.legacyPackages.${system};
-      ownNames =
-        builtins.attrNames (scanDir ./pkgs "package.nix") ++ builtins.attrNames (scanDir ./overrides "override.nix");
+      ownNames = builtins.attrNames scanned.pkgs ++ builtins.attrNames scanned.overrides;
+
+      basePkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
+      pkgsBySystem = forAllSystems (
+        system: nixpkgs.legacyPackages.${system}.extend self.overlays.default
+      );
     in
     {
       overlays.default = import ./overlay.nix;
       packages = forAllSystems (
         system:
         let
-          pkgsExtend = (pkgsFor system).extend self.overlays.default;
+          pkgs = pkgsBySystem.${system};
         in
-        lib.getAttrs ownNames pkgsExtend
+        lib.filterAttrs (_: pkgs: lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs) (
+          lib.getAttrs ownNames pkgs
+        )
       );
       checks = self.packages;
-      formatter = forAllSystems (
-        system:
-        let
-          pkgs = (pkgsFor system);
-        in
-        pkgs.nixfmt-rs
-      );
+      formatter = forAllSystems (system: basePkgs.${system}.nixfmt-rs);
     };
 }

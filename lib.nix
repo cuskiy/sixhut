@@ -1,8 +1,9 @@
-{ lib }:
-{
-  scanDir =
-    dir: file:
-    lib.mapAttrs (n: _: dir + /${n}/${file}) (
-      lib.filterAttrs (_: v: v == "directory") (builtins.readDir dir)
-    );
+final: prev: {
+  sixhut = {
+    scanDir =
+      dir: file:
+      final.mapAttrs (n: _: dir + "/${n}/${file}") (
+        final.filterAttrs (_: v: v == "directory") (builtins.readDir dir)
+      );
+  };
 }

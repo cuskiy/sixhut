@@ -1,4 +1,9 @@
-{ lib, fetchFromGitHub, buildGoModule, nix-update-script }:
+{
+  lib,
+  fetchFromGitHub,
+  buildGoModule,
+  nix-update-script,
+}:
 buildGoModule (finalAttrs: {
   pname = "sing-box-subscribe-cli";
   version = "1.0.6";
