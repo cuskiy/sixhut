@@ -36,6 +36,6 @@ jobs:
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03
         if: steps.diff.outputs.changed == 'true'
         with:
-          title: chroe: update packages 
+          title: "chore: update packages"
           delete-branch: true
 
