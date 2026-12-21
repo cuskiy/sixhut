@@ -9,7 +9,12 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-26.04-arm
+    strategy:
+      matrix:
+        os:
+          - ubuntu-latest
+          - ubuntu-26.04-arm
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a #v7
 

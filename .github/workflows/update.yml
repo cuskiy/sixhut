@@ -1,7 +1,9 @@
 name: update
 
 on:
-  workflow_dispatch
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
 
 permissions:
   contents: write
@@ -13,10 +15,27 @@ jobs:
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a #v7
 
-      - uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544
+      - uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544 #v23
 
       - name: update
         run: nix run .#update
 
+      - name: detect change
+        id: diff
+        run: |
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: check
+        if: steps.diff.outputs.changed == 'true'
+        run: nix flake check
+
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          title: chroe: update packages 
+          delete-branch: true
 
