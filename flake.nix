@@ -34,34 +34,32 @@
         system:
         let
           pkgs = pkgsBySystem.${system};
-          updates = lib.filterAttrs (_: drv: drv ? passthru.updateScript) (
+          updates = lib.filterAttrs (_: v: v ? passthru.updateScript) (
             lib.getAttrs (builtins.attrNames scanned.pkgs) pkgs
           );
         in
         {
           update = {
             type = "app";
-            program = lib.getExe (
-              pkgs.writeShellApplication {
-                name = "update";
-                runtimeInputs = [
-                  pkgs.nix-update
-                  pkgs.git
-                ];
-                text = ''
-                  cd "$(git rev-parse --show-toplevel)"
-                  names=(${lib.escapeShellArgs (builtins.attrNames updates)})
-                  failed=()
-                  for p in "''${names[@]}"; do
-                    nix-update --flake "$p" || failed+=("$p")
-                  done
-                  if [ "''${#failed[@]}" -ne 0 ]; then
-                    echo "failed: ''${failed[*]}" >&2
-                    exit 1
-                  fi
-                '';
-              }
-            );
+            program = lib.getExe (pkgs.writeShellApplication {
+              name = "update";
+              runtimeInputs = [
+                pkgs.nix-update
+                pkgs.git
+              ];
+              text = ''
+                cd "$(git rev-parse --show-toplevel)"
+                names=(${lib.escapeShellArgs (builtins.attrNames updates)})
+                failed=()
+                for p in "''${names[@]}"; do
+                  nix-update --flake "$p" || failed+=("$p")
+                done
+                if [ "''${#failed[@]}" -ne 0 ]; then
+                  echo "failed: ''${failed[*]}" >&2
+                  exit 1
+                fi
+              '';
+            });
           };
         }
       );

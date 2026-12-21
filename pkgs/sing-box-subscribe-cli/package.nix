@@ -6,7 +6,7 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "sing-box-subscribe-cli";
-  version = "1.0.6";
+  version = "1.0.5";
   __structuredAttrs = true;
   src = fetchFromGitHub {
     owner = "rainbend";
