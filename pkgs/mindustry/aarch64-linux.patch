@@ -1,0 +1,34 @@
+--- a/backends/backend-sdl/build.gradle
++++ b/backends/backend-sdl/build.gradle
+@@ -3,7 +3,7 @@
+ }
+ 
+ sourceSets.main.java.srcDirs = ["src"]
+-sourceSets.main.resources.srcDirs = ["libs/linux64", "libs/macosx64","libs/windows32", "libs/windows64"]
++sourceSets.main.resources.srcDirs = ["libs/linuxarm64", "libs/linux64", "libs/macosx64","libs/windows32", "libs/windows64"]
+ 
+ dependencies{
+     testImplementation aproj(":arc-core")
+@@ -92,6 +92,22 @@
+         headerDirs = ["$mainRoot/glew-2.2.0/include"]
+     }
+ 
++    // aarch64 Linux target: jnigen names the task jnigenBuildLinux_Arm_64 and
++    // the output dir/artifact linuxarm64 / libsdl-arcarm64.so, matching what
++    // arc.util.SharedLibraryLoader expects on aarch64 Linux.
++    addLinux(x64, ARM){
++        // pkg-config cc-wrapper (from stdenv) instead of jnigen default
++        // aarch64-linux-gnu- prefix, which is not available in the sandbox.
++        cCompiler = "gcc"
++        cppCompiler = "g++"
++        compilerPrefix = "@STDENV_CC@/bin/"
++        compilerSuffix = ""
++        cppFlags += execCmd("sdl2-config --cflags").split(" ")
++        cFlags = cppFlags
++        libraries = (execCmd("sdl2-config --libs") + " -Wl,-Bdynamic -lGL").split(" ")
++        linkerFlags = "-shared".split(" ")
++    }
++
+     addLinux(x64, x86){
+         cppFlags += execCmd("sdl2-config --cflags").split(" ")
+         cFlags = cppFlags
